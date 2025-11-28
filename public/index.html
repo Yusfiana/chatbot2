@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AL HUDA BOT</title>
+    <style>
+        /* --- START: EMBEDDED STYLES FOR ENHANCED UI --- */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #3B82F6; /* blue-500 */
+            --primary-hover-color: #2563EB; /* blue-600 */
+            --danger-color: #EF4444; /* red-500 */
+            --danger-hover-color: #DC2626; /* red-600 */
+            --success-color: #22C55E; /* green-500 */
+            --warning-color: #F97316; /* orange-500 */
+            --dark-color: #1F2937; /* gray-800 */
+            --light-color: #F9FAFB; /* gray-50 */
+            --bg-color: #f8f9fa;
+            --card-bg-color: #ffffff;
+            --text-color: #374151; /* gray-700 */
+            --sidebar-bg: #111827; /* gray-900 */
+            --sidebar-text: #ecf0f1;
+            --sidebar-active-bg: #4a90e2;
+            --border-color: #e9ecef;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex; /* This is important for the layout */
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- Sidebar Styles --- */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            transition: width 0.3s ease;
+            border-right: 1px solid #2c3e50;
+        }
+
+        .sidebar-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.8rem 1rem;
+            margin: 0.25rem 0;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #9CA3AF; /* gray-400 */
+            font-weight: 500;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar-nav .nav-link svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background-color: #374151; /* gray-700 */
+            color: #fff;
+        }
+
+        .sidebar-nav .nav-link.active {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+        }
+
+        /* --- Main Content Styles --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+        }
+
+        .main-header {
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .main-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .main-header p.description {
+            font-size: 1rem;
+            color: #6c757d;
+        }
+        
+        .dashboard-section {
+            display: none;
+        }
+
+        .dashboard-section.active {
+            display: block;
+        }
+
+        /* --- Card and Component Styles (from original, with tweaks) --- */
+        .card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+        .card-header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+        .card-header-actions h2 {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .card-header-actions .actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover-color);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.4);
+        }
+        .btn-primary:disabled {
+            background-color: #a0c7f3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: var(--danger-hover-color);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(233, 79, 55, 0.4);
+        }
+        .btn-danger:disabled {
+            background-color: #f6a99b;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        .btn-warning:hover {
+            background-color: #D97706; /* orange-600 */
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
+        }
+        .btn-warning:disabled {
+            background-color: #FDBA74; /* orange-300 */
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-info {
+            background-color: #0EA5E9; /* sky-500 */
+            color: white;
+        }
+        .btn-info:hover {
+            background-color: #0284C7; /* sky-600 */
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.4);
+        }
+        .btn-info:disabled {
+            background-color: #7DD3FC; /* sky-300 */
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        #bot-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        #qr-container {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        #qr-container img {
+            max-width: 250px;
+            border: 5px solid #eee;
+            border-radius: 8px;
+        }
+
+        .message {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+            font-size: 1rem;
+        }
+        .message::before {
+            content: '';
+            flex-shrink: 0;
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+        @keyframes pulse {
+            50% { opacity: .5; }
+        }
+        .message.loading::before {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .message.loading { background-color: #e3f2fd; color: #1e88e5; border-color: #90caf9; }
+        .message.success { background-color: #e8f5e9; color: #43a047; border-color: #a5d6a7; }
+        .message.error { background-color: #ffebee; color: #e53935; border-color: #ef9a9a; }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .notification.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        /* Menu Editor Styles */
+        .menu-box {
+            background: #fdfdfd;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .menu-box-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.25rem;
+            background-color: #f9fafb;
+            border-bottom: 1px solid #e0e0e0;
+            border-radius: 8px 8px 0 0;
+        }
+        .menu-box-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .menu-box-content {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .options-list-container {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .options-list-container h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            margin: 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .options-list-actions {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid #e9ecef;
+            background-color: #f9fafb;
+            text-align: center;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .option {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin: 1rem;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .option-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            border-radius: 8px 8px 0 0;
+        }
+        .option-number {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .option-input {
+            flex-grow: 1;
+        }
+        .option-input input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .option-actions {
+            margin-top: 0;
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+        .option-body {
+            padding: 1rem;
+        }
+        .add-submenu-prompt {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .sub-options {
+            padding: 0 1rem 1rem 1rem;
+        }
+        .sub-options .menu-box {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(74, 144, 226, 0.2);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #777;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+        }
+        .empty-state i { font-size: 2rem; }
+
+        /* Chat view placeholder */
+        .chat-view-placeholder {
+            text-align: center;
+            padding: 4rem;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        .chat-view-placeholder h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .chat-view-placeholder p {
+            color: #666;
+        }
+
+        .option-response-container label {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 4px;
+            display: block;
+            font-weight: 500;
+        }
+        .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Auto Respond Section Styles */
+        #auto-respond-form-title {
+            margin-bottom: 1.5rem;
+        }
+        #auto-respond-form .form-group {
+            margin-bottom: 1rem;
+        }
+        #auto-respond-form .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        #auto-respond-form .form-group input,
+        #auto-respond-form .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+        #auto-respond-form .form-group small {
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 0.25rem;
+            display: block;
+        }
+        .btn-link {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.9rem;
+        }
+        .btn-secondary {
+            background-color: #ecf0f1;
+            color: var(--dark-color);
+            border: 1px solid #bdc3c7;
+        }
+        .btn-secondary:hover {
+            background-color: #bdc3c7;
+        }
+
+        .auto-respond-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .auto-respond-table th, .auto-respond-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .auto-respond-table th {
+            font-weight: 600;
+            background-color: #f9fafb;
+        }
+        .auto-respond-table .keyword-cell {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        .auto-respond-table .response-cell {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* New styles for simplified interactive menu summary */
+        .interactive-menu-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .summary-item label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--dark-color);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .keywords span {
+            background-color: #E5E7EB;
+            color: #374151;
+            border: none;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .header-preview {
+            background-color: var(--light-color);
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem 1.25rem;
+            margin: 0;
+            border-radius: 0 6px 6px 0;
+            font-style: normal;
+            color: #4B5563;
+            white-space: pre-wrap;
+        }
+        .summary-actions {
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+
+        /* --- NEW: Chat View Styles --- */
+        .chat-window-container {
+            display: flex;
+            gap: 1rem;
+            height: 70vh;
+        }
+        .chat-list {
+            width: 30%;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow-y: auto;
+            background-color: #fff;
+        }
+        .chat-list-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .chat-list-item:hover {
+            background-color: var(--light-color);
+        }
+        .chat-list-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .chat-window {
+            width: 70%;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            background-color: #f4f7f6;
+        }
+        .chat-message {
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            max-width: 80%;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+        .chat-message.incoming { background-color: #fff; color: var(--text-color); align-self: flex-start; border-bottom-left-radius: 2px; box-shadow: 0 1px 1px rgba(0,0,0,0.05); }
+        .chat-message.outgoing { background-color: #D9FDD3; color: var(--text-color); align-self: flex-end; border-bottom-right-radius: 2px; box-shadow: 0 1px 1px rgba(0,0,0,0.05); }
+        .chat-message .meta { font-size: 0.75rem; opacity: 0.6; margin-top: 0.25rem; text-align: right; }
+        .chat-system-message {
+            text-align: center; color: #9CA3AF; font-style: italic; padding: 1rem;
+        }
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            background-color: #fff;
+        }
+        #chat-send-form {
+            display: flex;
+            gap: 0.75rem;
+        }
+        #chat-message-input {
+            flex-grow: 1;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.2s;
+        }
+        #chat-message-input:disabled {
+            background-color: #f3f4f6;
+        }
+        #chat-message-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        /* --- END: EMBEDDED STYLES --- */
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="main-sidebar">
+            <div class="sidebar-header">
+                <h2>AL HUDA BOT</h2>
+            </div>
+            <nav class="sidebar-nav" id="main-nav">
+                <a href="#bot-control-section" class="nav-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                    <span>Bot Control</span>
+                </a>
+                <a href="#menu-editor-section" class="nav-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <span>Menu Editor</span>
+                </a>
+                <a href="#auto-respond-section" class="nav-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Auto Respond</span>
+                </a>
+                <a href="#chat-view-section" class="nav-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"></path></svg>
+                    <span>Chat View</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" id="logoutBtn" class="btn btn-danger" style="width: 100%;">Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1 id="main-header-title">Dashboard</h1>
+                <p id="main-header-desc" class="description">Welcome back! Here's an overview of your bot.</p>
+            </header>
+
+            <section id="bot-control-section" class="dashboard-section active">
+                <div class="card">
+                    <h2>Add New Device</h2>
+                    <form id="add-device-form" style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" id="new-device-id" placeholder="Enter a unique device ID (e.g., sales-bot)" required style="flex-grow: 1; padding: 0.75rem; border: 1px solid #ccc; border-radius: 8px;">
+                        <button type="submit" class="btn btn-primary">Add Device</button>
+                    </form>
+                    <p style="font-size: 0.8rem; color: #777; margin-top: 0.5rem;">Use only letters, numbers, and dashes. This ID will be used for the session file.</p>
+                </div>
+                <div id="devices-container" class="grid-container" style="margin-top: 2rem;">
+                    <!-- Device cards will be injected here by JavaScript -->
+                    <div id="device-card-template" style="display: none;">
+                         <div class="card device-card"></div>
+                    </div>
+                </div>
+
+            </section>
+
+            <section id="menu-editor-section" class="dashboard-section">
+                <div id="menu-editor-placeholder" class="empty-state" style="padding: 4rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: #9CA3AF; margin-bottom: 1rem;"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                    <h3>No Device Selected</h3>
+                    <p>Please select a device from the "Bot Control" tab to manage its interactive menu.</p>
+                </div>
+                 <div class="card" id="menu-editor-card" style="display: none;">
+                    <div class="card-header-actions">
+                        <h2 id="menu-editor-title">Menu Editor</h2>
+                        <div class="actions">
+                            <button id="btnSave" class="btn btn-primary">💾 Simpan Konfigurasi</button>
+                            <button id="btnReset" class="btn btn-danger">🔄 Reset Menu</button>
+                        </div>
+                    </div>
+                    <div id="rootMenu">
+                        <!-- Konten menu editor akan dimuat di sini oleh JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <section id="auto-respond-section" class="dashboard-section">
+                <div class="card">
+                    <h2>Auto-Response & Menu Summary</h2>
+                    <div id="interactive-menu-container" class="grid-container">
+                        <!-- Interactive menu summary cards will be rendered here by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <section id="chat-view-section" class="dashboard-section">
+                <div id="chat-view-placeholder" class="empty-state" style="padding: 4rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: #9CA3AF; margin-bottom: 1rem;"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"></path></svg>
+                    <h3>No Device Selected</h3>
+                    <p>Please select a device from the "Bot Control" tab to view its chats.</p>
+                </div>
+                <div class="card" id="chat-view-content" style="display: none;">
+                    <div class="card-header-actions">
+                        <h2 id="chat-view-title">Chat View</h2>
+                        <div class="actions" style="display: flex; align-items: center; gap: 1rem;">
+                            <label for="chat-device-switcher" style="font-weight: 500; font-size: 0.9rem;">Switch Device:</label>
+                            <select id="chat-device-switcher" style="padding: 0.5rem; border-radius: 6px; border: 1px solid #ccc; min-width: 200px; font-family: 'Poppins', sans-serif;"></select>
+                        </div>
+                    </div>
+                    <div class="chat-window-container" style="height: 75vh;">
+                        <div id="chat-list" class="chat-list"></div>
+                        <div id="chat-window" class="chat-window">
+                            <div id="chat-messages" class="chat-messages"></div>
+                            <div class="chat-input-area">
+                                <form id="chat-send-form">
+                                    <input type="text" id="chat-message-input" placeholder="Type a message..." autocomplete="off" required disabled>
+                                    <button type="submit" class="btn btn-primary" disabled>Send</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        let currentMenuData = null;
+        // Restore active client IDs from sessionStorage on page load
+        let activeEditingClientId = sessionStorage.getItem('activeEditingClientId') || null;
+        let activeChatViewClientId = sessionStorage.getItem('activeChatViewClientId') || null;        
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const socket = io();
+
+            // --- DOM Element Declarations ---
+            const allNavLinks = document.querySelectorAll('.sidebar .nav-link');
+            const sections = document.querySelectorAll('.dashboard-section');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const chatListContainer = document.getElementById('chat-list');
+            const chatMessagesContainer = document.getElementById('chat-messages');
+            const chatViewPlaceholder = document.getElementById('chat-view-placeholder');
+            const chatViewContent = document.getElementById('chat-view-content');
+            const chatViewTitle = document.getElementById('chat-view-title');
+            const devicesContainer = document.getElementById('devices-container');
+            const menuEditorPlaceholder = document.getElementById('menu-editor-placeholder');
+            const menuEditorCard = document.getElementById('menu-editor-card');
+            const menuEditorTitle = document.getElementById('menu-editor-title');
+            const chatSendForm = document.getElementById('chat-send-form');
+            const chatMessageInput = document.getElementById('chat-message-input');
+            const chatDeviceSwitcher = document.getElementById('chat-device-switcher');
+
+            function updateChatDeviceSwitcher() {
+                if (!chatDeviceSwitcher) return;
+
+                const clientIds = Array.from(document.querySelectorAll('.device-card'))
+                                    .map(card => card.id.replace('device-card-', ''))
+                                    .sort();
+
+                chatDeviceSwitcher.innerHTML = ''; // Clear existing options
+
+                if (clientIds.length === 0) {
+                    const option = document.createElement('option');
+                    option.textContent = 'No devices available';
+                    option.disabled = true;
+                    chatDeviceSwitcher.appendChild(option);
+                    return;
+                }
+
+                clientIds.forEach(id => {
+                    const option = document.createElement('option');
+                    option.value = id;
+                    option.textContent = id;
+                    if (id === activeChatViewClientId) {
+                        option.selected = true;
+                    }
+                    chatDeviceSwitcher.appendChild(option);
+                });
+            }
+
+            if (chatSendForm) {
+                chatSendForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const messageText = chatMessageInput.value.trim();
+                    if (!messageText || !activeChatId || !activeChatViewClientId) {
+                        return;
+                    }
+
+                    // The activeChatId is a composite: "clientId:chatId"
+                    // The actual recipient chatId is the second part.
+                    const recipientChatId = activeChatId.split(':')[1];
+
+                    socket.emit('send_wa_message', { 
+                        clientId: activeChatViewClientId, 
+                        chatId: recipientChatId, 
+                        message: messageText 
+                    });
+                    chatMessageInput.value = '';
+                });
+            }
+
+            if (chatDeviceSwitcher) {
+                chatDeviceSwitcher.addEventListener('change', (e) => {
+                    const newClientId = e.target.value;
+                    if (newClientId) {
+                        activeChatViewClientId = newClientId;
+                        sessionStorage.setItem('activeChatViewClientId', newClientId);
+                        activeEditingClientId = newClientId; // Keep state unified
+                        sessionStorage.setItem('activeEditingClientId', newClientId);
+                        showChatView(newClientId);
+                    }
+                });
+            }
+
+            // --- UPDATED: SIDEBAR NAVIGATION LOGIC ---
+            function activateTab(hash) {
+                const targetHash = hash || '#bot-control-section';
+
+                // --- NEW: Update main header ---
+                const headerTitle = document.getElementById('main-header-title');
+                const headerDesc = document.getElementById('main-header-desc');
+                if (headerTitle && headerDesc) {
+                    const activeLinkElement = document.querySelector(`#main-nav a[href="${targetHash}"]`);
+                    const linkText = activeLinkElement?.querySelector('span')?.textContent || 'Dashboard';
+                    headerTitle.textContent = linkText;
+                    switch(targetHash) {
+                        case '#bot-control-section':
+                            headerDesc.textContent = 'Manage bot status, connection, and view QR code.';
+                            break;
+                        case '#menu-editor-section':
+                            headerDesc.textContent = 'Create, edit, and manage your interactive menu structure.';
+                            break;
+                        case '#auto-respond-section':
+                            headerDesc.textContent = 'Review your interactive menu and other auto-response settings.';
+                            break;
+                        case '#chat-view-section':
+                            headerDesc.textContent = 'Live chat monitoring and conversation history will be available here.';
+                            break;
+                        default:
+                            headerDesc.textContent = 'Welcome back! Here\'s an overview of your bot.';
+                    }
+                }
+
+                // Select from all possible nav links in any sidebar
+                const allNavLinks = document.querySelectorAll('.sidebar .nav-link');
+                const activeLink = document.querySelector(`.sidebar .nav-link[href="${targetHash}"]`) || document.querySelector(`.sidebar .nav-link[href="#bot-control-section"]`);
+
+                if (activeLink) {
+                    allNavLinks.forEach(l => l.classList.remove('active'));
+                    activeLink.classList.add('active');
+
+                    // If the hash is invalid, default to the bot control section
+                    if (!document.getElementById(targetHash.substring(1))) {
+                        targetHash = '#bot-control-section';
+                        window.location.hash = targetHash;
+                        // Re-select the active link in case it changed
+                        document.querySelector('.sidebar .nav-link[href="#bot-control-section"]').classList.add('active');
+                    }
+
+                    const targetId = targetHash.substring(1);
+                    sections.forEach(section => {
+                        section.classList.toggle('active', section.id === targetId);
+                    });
+
+                    // Restore the view state for sections that depend on a selected client
+                    if (targetHash === '#menu-editor-section') {
+                        if (activeEditingClientId) {
+                            showMenuEditor(activeEditingClientId);
+                        } else {
+                            hideMenuEditor();
+                        }
+                    } else if (targetHash === '#chat-view-section') {
+                        if (activeChatViewClientId) {
+                            showChatView(activeChatViewClientId);
+                        } else {
+                            hideChatView();
+                        }
+                    }
+                }
+            }
+
+            allNavLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetHash = link.getAttribute('href');
+                    // Update the URL hash, which will trigger the 'hashchange' listener
+                    window.location.hash = targetHash;
+                });
+            });
+
+            // Listen for hash changes to update the active tab
+            let initialLoadComplete = false;
+            window.addEventListener('hashchange', () => activateTab(window.location.hash));
+
+            // Initial tab activation is now handled within the 'client_list' socket event handler to prevent race conditions.
+
+            // --- NEW: EVENT DELEGATION FOR MENU ACTIONS ---
+// Update the event delegation section in your DOMContentLoaded event
+document.addEventListener('click', async function(e) {
+    const action = e.target.dataset.action;
+    if (!action) return;
+
+    // --- Menu Editor Actions ---
+    const menuEditorCard = document.getElementById('menu-editor-card');
+    if (!menuEditorCard.contains(e.target)) return; // Only act on menu editor events
+
+    if (action === 'delete-option') {
+        if (confirm('Apakah Anda yakin ingin menghapus opsi ini?')) {
+            const optionElement = e.target.closest('.option');
+            if (optionElement) {
+                optionElement.remove();
+                // No need to save immediately, user will press the main save button.
+                showNotification('Opsi dihapus dari editor. Tekan "Simpan" untuk konfirmasi.', false);
+            }
+        }
+    } else if (action === 'add-submenu') {
+        const optionBody = e.target.closest('.option-body');
+        if (optionBody) {
+            optionBody.querySelector('.option-response-wrapper').style.display = 'none';
+            const subOptionsContainer = optionBody.querySelector('.sub-options');
+            subOptionsContainer.style.display = 'block';
+            // If it's empty, add a new menu box
+            if (!subOptionsContainer.querySelector('.menu-box')) {
+                const path = JSON.parse(e.target.dataset.path || '[]');
+                addMenuBox(subOptionsContainer, path, { header: '', footer: '', options: [] });
+            }
+        }
+    } else if (action === 'add-option') {
+        const optionsContainer = e.target.closest('.options-list-container').querySelector('.options');
+        const path = JSON.parse(e.target.dataset.path || '[]');
+        addOption(optionsContainer, path); // Add an empty option
+    } else if (action === 'delete-submenu') {
+        if (confirm('Apakah Anda yakin ingin menghapus sub-menu ini dan mengubahnya kembali menjadi balasan teks?')) {
+            const optionBody = e.target.closest('.option-body');
+            if (optionBody) {
+                const subOptionsContainer = optionBody.querySelector('.sub-options');
+                subOptionsContainer.innerHTML = ''; // Clear the submenu
+                subOptionsContainer.style.display = 'none';
+                optionBody.querySelector('.option-response-wrapper').style.display = 'block';
+                optionBody.querySelector('.option-response-input').value = ''; // Clear response
+                showNotification('Sub-menu dihapus. Tekan "Simpan" untuk konfirmasi.', false);
+            }
+        }
+    }
+
+    // --- Global Actions (can be outside menu editor) ---
+    if (e.target.matches('[data-action="edit-menu-from-summary"]')) {
+        e.preventDefault();
+        const clientId = e.target.dataset.clientId;
+        if (clientId) {
+            activeEditingClientId = clientId;
+            sessionStorage.setItem('activeEditingClientId', clientId);
+            activeChatViewClientId = clientId;
+            sessionStorage.setItem('activeChatViewClientId', clientId);
+            window.location.hash = '#menu-editor-section';
+        }
+    }
+
+    if (e.target.matches('a[data-action="navigate"]')) {
+        e.preventDefault();
+        const targetHash = e.target.getAttribute('href');
+        if (targetHash) {
+            window.location.hash = targetHash;
+        }
+    }
+});
+            logoutBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    const response = await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        // Clear session-specific state on logout
+                        sessionStorage.removeItem('activeEditingClientId');
+                        sessionStorage.removeItem('activeChatViewClientId');
+
+                        showNotification('Logging out...');
+                        setTimeout(() => window.location.href = '/login.html', 1000);
+                    } else {
+                        showNotification('Logout failed: ' + (result.message || 'Unknown error'), true);
+                    }
+                } catch (err) {
+                    console.error('Logout error:', err);
+                    showNotification('An error occurred during logout.', true);
+                }
+            });
+
+            const chatData = new Map(); // { chatId -> { messages: [], element: DOMElement } }
+            let activeChatId = null;
+            hideChatView(); // Initialize with placeholder
+
+            function renderChatList() {
+                const sortedChats = [...chatData.entries()].sort((a, b) => {
+                    const lastMsgA = a[1].messages[a[1].messages.length - 1];
+                    const lastMsgB = b[1].messages[b[1].messages.length - 1];
+                    return (lastMsgB?.timestamp || 0) - (lastMsgA?.timestamp || 0);
+                });
+
+                const filteredChats = sortedChats.filter(([compositeId, _]) => {
+                    return activeChatViewClientId ? compositeId.startsWith(activeChatViewClientId + ':') : false;
+                });
+
+                chatListContainer.innerHTML = '';
+                if (filteredChats.length === 0) {
+                    chatListContainer.innerHTML = `<div class="chat-system-message">No active chats for ${activeChatViewClientId}.</div>`;
+                    setActiveChat(null); // Explicitly clear active chat and disable form
+                    return;
+                }
+
+                for (const [compositeId, data] of filteredChats) {
+                    // Correctly parse the number from the composite ID
+                    const number = compositeId.split(':')[1].split('@')[0];
+                    const lastMessage = data.messages[data.messages.length - 1];
+                    let lastMessagePreview = 'No messages yet';
+                    if (lastMessage) {
+                        if (lastMessage.body) {
+                            lastMessagePreview = lastMessage.body;
+                        } else {
+                            // Create a preview for system messages
+                            lastMessagePreview = `[Event: ${lastMessage.type || 'unknown'}]`;
+                        }
+                    }
+
+                    const listItem = document.createElement('div');
+                    listItem.className = 'chat-list-item';
+                    listItem.dataset.chatId = compositeId;
+                    listItem.innerHTML = `
+                        <strong>+${number}</strong>
+                        <p style="font-size: 0.9em; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            ${lastMessagePreview}
+                        </p>
+                    `;
+                    listItem.addEventListener('click', () => setActiveChat(compositeId));
+                    chatListContainer.appendChild(listItem);
+                    data.element = listItem;
+                }
+
+                // Determine which chat should be active and ensure the UI reflects it
+                const activeChatStillVisible = filteredChats.some(([compositeId, _]) => compositeId === activeChatId);
+
+                if (activeChatStillVisible) {
+                    // The chat is still valid, ensure it's visually active and the form is enabled.
+                    setActiveChat(activeChatId);
+                } else {
+                    // The old active chat is gone, or there was none. Activate the first in the list.
+                    setActiveChat(filteredChats[0][0]);
+                }
+            }
+
+            function setActiveChat(chatId) {
+                const sendButton = chatSendForm.querySelector('button');
+
+                if (activeChatId && chatData.has(activeChatId)) {
+                    const oldActiveData = chatData.get(activeChatId);
+                    if (oldActiveData && oldActiveData.element) {
+                        oldActiveData.element.classList.remove('active');
+                    }
+                }
+                activeChatId = chatId;
+                chatMessagesContainer.innerHTML = '';
+
+                if (chatId && chatData.has(chatId)) {
+                    const data = chatData.get(chatId);
+                    data.element.classList.add('active');
+                    data.messages.forEach(addMessageToChatView);
+                    chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+                    // Enable form
+                    sendButton.disabled = false;
+                    chatMessageInput.disabled = false;
+                    chatMessageInput.focus();
+                } else {
+                    // Disable form
+                    sendButton.disabled = true;
+                    chatMessageInput.disabled = true;
+                }
+            }
+
+            function addMessageToChatView(msg) {
+                const msgDiv = document.createElement('div');
+                const time = new Date(msg.timestamp * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                let messageBodyHtml;
+
+                if (msg.body) {
+                    msgDiv.classList.add('chat-message', msg.fromMe ? 'outgoing' : 'incoming');
+                    messageBodyHtml = `<p>${msg.body.replace(/\n/g, '<br>')}</p>`;
+                    msgDiv.innerHTML = `${messageBodyHtml}<div class="meta"><span>${time}</span></div>`;
+                } else {
+                    msgDiv.className = 'chat-system-message';
+                    const messageType = msg.type || 'unknown';
+                    msgDiv.textContent = `[Event: ${messageType} at ${time}]`;
+                }
+                
+                // The composite ID of the chat this message belongs to
+                const compositeId = `${msg.clientId}:${msg.fromMe ? msg.to : msg.from}`;
+
+                if (compositeId === activeChatId) {
+                    chatMessagesContainer.appendChild(msgDiv);
+                    chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+                }
+            }
+
+            // --- BOT STATUS & QR CODE LOGIC ---
+
+            function showMenuEditor(clientId) {
+                menuEditorPlaceholder.style.display = 'none';
+                menuEditorCard.style.display = 'block';
+                menuEditorTitle.textContent = `Menu Editor for: ${clientId}`;
+                loadMenu(clientId);
+            }
+
+            function hideMenuEditor() {
+                menuEditorPlaceholder.style.display = 'block';
+                menuEditorCard.style.display = 'none';
+            }
+
+            function showChatView(clientId) {
+                chatViewPlaceholder.style.display = 'none';
+                chatViewContent.style.display = 'block';
+                chatViewTitle.textContent = `Chat View for: ${clientId}`;
+                // Ensure the switcher's value is correct when the view is shown
+                if (chatDeviceSwitcher) {
+                    chatDeviceSwitcher.value = clientId;
+                }
+                renderChatList();
+            }
+
+            function hideChatView() {
+                chatViewPlaceholder.style.display = 'block';
+                chatViewContent.style.display = 'none';
+                chatListContainer.innerHTML = '<div class="chat-system-message">Select a device to view chats.</div>';
+                chatMessagesContainer.innerHTML = '';
+            }
+
+            function createDeviceCard(clientId, isReady = false) {
+                const card = document.createElement('div');
+                card.className = 'card device-card';
+                card.id = `device-card-${clientId}`;
+                card.innerHTML = `
+                    <h2 style="word-break: break-all;">Device: ${clientId}</h2>
+                    <div class="bot-controls" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                        <button class="btn btn-primary start-btn" data-client-id="${clientId}" ${isReady ? 'disabled' : ''}>▶️ Start</button>
+                        <button class="btn btn-warning stop-btn" data-client-id="${clientId}" ${!isReady ? 'disabled' : ''}>⏹️ Stop</button>
+                        <button class="btn btn-secondary reset-session-btn" data-client-id="${clientId}">🔄 Reset Session</button>
+                        <button class="btn btn-secondary edit-menu-btn" data-client-id="${clientId}">📝 Edit Menu</button>
+                        <button class="btn btn-info view-chats-btn" data-client-id="${clientId}">💬 View Chats</button>
+                    </div>
+                    <div class="qr-container" style="display: none; text-align: center; margin-top: 1rem;">
+                        <p>Scan this QR code:</p>
+                        <img src="" alt="QR Code" style="max-width: 250px; border: 5px solid #eee; border-radius: 8px;">
+                    </div>
+                    <div class="status-message message">${isReady ? 'Bot is ready.' : 'Bot is offline.'}</div>
+                `;
+                const deleteContainer = document.createElement('div');
+                deleteContainer.style.cssText = 'margin-top: 1rem; border-top: 1px solid #eee; padding-top: 1rem; text-align: right;';
+                deleteContainer.innerHTML = `<button class="btn btn-danger btn-small delete-btn" data-client-id="${clientId}">Delete Device</button>`;
+                card.appendChild(deleteContainer);
+                devicesContainer.appendChild(card);
+                return card;
+            }
+
+            // NEW function to create summary cards in the "Auto Respond" section
+            async function createMenuSummaryCard(clientId) {
+                const container = document.getElementById('interactive-menu-container');
+                if (!container) return;
+
+                const card = document.createElement('div');
+                card.className = 'card'; // Use the standard card style
+                card.id = `summary-card-${clientId}`;
+                card.innerHTML = `
+                    <div class="card-header-actions" style="margin-bottom: 1rem; padding-bottom: 1rem;">
+                        <h2 style="word-break: break-all; font-size: 1.1rem; margin-bottom:0; border:0;">${clientId}</h2>
+                        <div class="actions">
+                            <a href="#menu-editor-section" class="btn btn-secondary btn-small" data-client-id="${clientId}" data-action="edit-menu-from-summary">Edit Menu</a>
+                        </div>
+                    </div>
+                    <div class="interactive-menu-summary">
+                        <div class="summary-item">
+                            <label>Menu Trigger Keywords</label>
+                            <div class="keywords">
+                                <span>hi</span><span>menu</span><span>halo</span>
+                            </div>
+                        </div>
+                        <div class="summary-item">
+                            <label>Menu Header</label>
+                            <blockquote class="header-preview" id="header-preview-${clientId}">Loading...</blockquote>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                // Fetch menu data to populate the header
+                try {
+                    const response = await fetch(`/api/menu/load?clientId=${clientId}`);
+                    const result = await response.json();
+                    const headerPreview = document.getElementById(`header-preview-${clientId}`);
+                    if (result.success && result.menu && result.menu.header) {
+                        headerPreview.textContent = result.menu.header;
+                    } else {
+                        headerPreview.textContent = 'No menu configured. Click "Edit" to create one.';
+                        headerPreview.style.color = '#777';
+                    }
+                } catch (err) {
+                    console.error(`Error loading menu for ${clientId}:`, err);
+                }
+            }
+
+            document.getElementById('add-device-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('new-device-id');
+                const clientId = input.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+                if (clientId) {
+                    // Ask the server to add the device persistently
+                    socket.emit('add-device', { clientId });
+                    input.value = '';
+                } else if (!clientId) {
+                    alert('Please enter a valid device ID.');
+                }
+            });
+
+            devicesContainer.addEventListener('click', (e) => {
+                const button = e.target.closest('button');
+                if (!button) return;
+
+                const clientId = button.dataset.clientId;
+                if (!clientId) return;
+
+                if (button.classList.contains('start-btn')) {
+                    socket.emit('start-bot', { clientId });
+                    // Immediately show loading state to provide feedback
+                    updateDeviceCardStatus(clientId, { loading: true, message: 'Initializing... please wait for QR code.', messageType: 'loading' });
+                } else if (button.classList.contains('stop-btn')) {
+                    socket.emit('stop-bot', { clientId });
+                } else if (button.classList.contains('reset-session-btn')) {
+                    if (confirm(`Are you sure you want to reset the session for "${clientId}"? This will log out the current session and require a new QR scan.`)) {
+                        socket.emit('reset-session', { clientId });
+                    }
+                } else if (button.classList.contains('delete-btn')) {
+                    if (confirm(`Are you sure you want to permanently delete device "${clientId}"? This will log out the session and cannot be undone.`)) {
+                        socket.emit('delete-device', { clientId });
+                    }
+                } else if (button.classList.contains('edit-menu-btn')) {
+                    // Set this client as active for ALL relevant views, then navigate.
+                    activeEditingClientId = clientId;
+                    sessionStorage.setItem('activeEditingClientId', clientId);
+                    activeChatViewClientId = clientId;
+                    sessionStorage.setItem('activeChatViewClientId', clientId);
+                    window.location.hash = '#menu-editor-section';
+                } else if (button.classList.contains('view-chats-btn')) {
+                    // Set this client as active for ALL relevant views, then navigate.
+                    activeEditingClientId = clientId;
+                    sessionStorage.setItem('activeEditingClientId', clientId);
+                    activeChatViewClientId = clientId;
+                    sessionStorage.setItem('activeChatViewClientId', clientId);
+                    window.location.hash = '#chat-view-section';
+                }
+            });
+
+            function updateDeviceCardStatus(clientId, { ready, qrUrl, message, messageType, loading = false }) {
+                let card = document.getElementById(`device-card-${clientId}`);
+                if (!card) card = createDeviceCard(clientId, ready);
+
+                const startBtn = card.querySelector('.start-btn');
+                const stopBtn = card.querySelector('.stop-btn');
+                const qrContainer = card.querySelector('.qr-container');
+                const statusMessage = card.querySelector('.status-message');
+
+                // The bot is considered "running" if it's ready, showing a QR code, or initializing.
+                const isRunning = ready || (qrUrl && qrUrl.length > 0) || loading;
+
+                startBtn.disabled = isRunning;
+                stopBtn.disabled = !isRunning || loading; // Also disable stop button while loading
+
+                if (qrUrl) {
+                    qrContainer.style.display = 'block';
+                    qrContainer.querySelector('img').src = qrUrl;
+                } else {
+                    qrContainer.style.display = 'none';
+                }
+
+                if (message) {
+                    statusMessage.textContent = message;
+                    statusMessage.className = `status-message message ${messageType || ''}`;
+                }
+            }
+
+            socket.on('qr', ({ clientId, qrUrl }) => {
+                updateDeviceCardStatus(clientId, { ready: false, qrUrl, message: 'Scan QR Code to connect.', messageType: 'loading' });
+            });
+
+            socket.on('ready', ({ clientId }) => {
+                updateDeviceCardStatus(clientId, { ready: true, message: 'Bot is connected and ready.', messageType: 'success' });
+            });
+
+            socket.on('disconnected', ({ clientId, reason }) => {
+                const card = document.getElementById(`device-card-${clientId}`);
+                // If the card exists, update it. Otherwise, it might have been removed intentionally.
+                if (card) {
+                    updateDeviceCardStatus(clientId, { ready: false, message: `Bot disconnected. ${reason}`, messageType: 'error' });
+                }
+            });
+
+            // Listen for confirmation from the server that a device was added
+            socket.on('device_added', ({ id, ready }) => {
+                if (!document.getElementById(`device-card-${id}`)) {
+                    createDeviceCard(id, ready);
+                    updateChatDeviceSwitcher();
+                    createMenuSummaryCard(id); // Add summary card
+                    // Automatically start the bot after adding it
+                    socket.emit('start-bot', { clientId: id });
+                    // Immediately show loading state
+                    updateDeviceCardStatus(id, { loading: true, message: 'Initializing... please wait.', messageType: 'loading' });
+                    showNotification(`Device ${id} added and is starting.`);
+
+                    // Set the new device as the active one for all relevant views
+                    activeEditingClientId = id;
+                    sessionStorage.setItem('activeEditingClientId', id);
+                    activeChatViewClientId = id;
+                    sessionStorage.setItem('activeChatViewClientId', id);
+
+                    // Navigate to the menu editor, which will be populated by the hashchange handler
+                    window.location.hash = '#menu-editor-section';
+                }
+            });
+
+            socket.on('device_deleted', ({ clientId }) => {
+                const card = document.getElementById(`device-card-${clientId}`);
+                if (card) {
+                    card.remove();
+                    updateChatDeviceSwitcher();
+                    showNotification(`Device ${clientId} has been deleted.`);
+                    // If the deleted device was the active one, clear the state and hide the views.
+                    if (activeEditingClientId === clientId) {
+                        activeEditingClientId = null;
+                        sessionStorage.removeItem('activeEditingClientId');
+                        activeChatViewClientId = null;
+                        sessionStorage.removeItem('activeChatViewClientId');
+                        hideMenuEditor();
+                        hideChatView();
+                    }
+                }
+                const summaryCard = document.getElementById(`summary-card-${clientId}`);
+                if (summaryCard) {
+                    summaryCard.remove();
+                }
+            });
+
+            socket.on('notification', ({ message, isError }) => {
+                showNotification(message, isError);
+            });
+            
+            socket.on('status', (status) => {
+                console.log('Bot status update:', status);
+                statusMessage.textContent = 'Status: ' + status;
+                statusMessage.className = 'message loading';
+            });
+
+            socket.on('wa_message', (msg) => {
+                const chatId = `${msg.clientId}:${msg.fromMe ? msg.to : msg.from}`;
+                if (!chatData.has(chatId)) {
+                    chatData.set(chatId, { messages: [], element: null });
+                }
+                chatData.get(chatId).messages.push(msg);
+                addMessageToChatView(msg);
+                renderChatList(); // Re-render to update last message and order
+            });
+
+            socket.on('chat_history', (history) => {
+                history.forEach(({ clientId, chatId, messages }) => {
+                    const compositeId = `${clientId}:${chatId}`;
+                    chatData.set(compositeId, { messages: messages, element: null });
+                });
+                renderChatList();
+            });
+
+            socket.on('client_list', (clients) => {
+                devicesContainer.innerHTML = '';
+                document.getElementById('interactive-menu-container').innerHTML = ''; // Clear summary container
+                clients.forEach(client => {
+                    createDeviceCard(client.id, client.ready);
+                    createMenuSummaryCard(client.id);
+                });
+                updateChatDeviceSwitcher();
+
+                // On the first load of clients, activate the tab from the URL hash.
+                // This ensures all UI elements are ready before showing a specific view.
+                if (!initialLoadComplete) {
+                    activateTab(window.location.hash);
+                    initialLoadComplete = true;
+                }
+            });
+
+            // --- MENU EDITOR LOGIC (from your code) ---
+            hideMenuEditor(); // Start with the editor hidden
+            const emptyMenuData = { header: "", footer: "", options: [] };
+            function getNumberPath(path) {
+                return path.join(".");
+            }
+
+            // Renders a single option into a given container.
+            function addOption(container, parentPath, optionData = null) {
+                if (!container) {
+                    console.error('Options container not found');
+                    return;
+                }
+
+                const emptyState = container.querySelector('.empty-state');
+                if (emptyState) emptyState.remove();
+
+                const optionIndex = container.querySelectorAll(':scope > .option').length;
+                const currentPath = [...parentPath, optionIndex];
+                const optionNumberDisplay = (parentPath.length > 0 ? parentPath.map(i => i + 1).join('.') + '.' : '') + (optionIndex + 1);
+
+                const opt = document.createElement("div");
+                opt.className = "option";
+                opt.dataset.path = JSON.stringify(currentPath);
+
+                const optionText = optionData ? optionData.text : "";
+                const optionResponse = (optionData && optionData.response) ? optionData.response : "";
+                const hasSubMenu = optionData && optionData.subMenu;
+
+                opt.innerHTML = `
+                    <div class="option-header">
+                        <span class="option-number">${optionNumberDisplay}</span>
+                        <div class="option-input"><input type="text" placeholder="Teks Opsi (e.g., 'Info Pendaftaran')" value="${optionText}"></div>
+                        <div class="option-actions"><button class="btn btn-danger btn-small" data-action="delete-option">Hapus</button></div>
+                    </div>
+                    <div class="option-body">
+                        <div class="option-response-wrapper" ${hasSubMenu ? 'style="display:none;"' : ''}>
+                            <div class="form-group"><label>Balasan Bot:</label><textarea class="option-response-input" rows="3" placeholder="Masukkan balasan bot untuk opsi ini.">${optionResponse}</textarea></div>
+                            <div class="add-submenu-prompt"><span>Atau, </span><button class="btn-link" data-action="add-submenu" data-path='${JSON.stringify(currentPath)}'>ubah menjadi Sub-Menu</button></div>
+                        </div>
+                        <div class="sub-options" ${hasSubMenu ? '' : 'style="display:none;"'}></div>
+                    </div>
+                `;
+                container.appendChild(opt);
+
+                if (hasSubMenu) {
+                    addMenuBox(opt.querySelector('.sub-options'), currentPath, optionData.subMenu);
+                }
+            }
+
+            window.addMenuBox = function(container, parentPath, menuItem = null) {
+                const currentPath = [...parentPath];
+                const isRootMenu = parentPath.length === 0;
+                const level = parentPath.length;
+
+                let title = 'Menu Utama';
+                if (level > 0) {
+                    // Creates titles like "Sub-Menu", "Sub-Sub-Menu", etc.
+                    title = 'Sub-'.repeat(level) + 'Menu';
+                }
+
+                const deleteBtnHtml = isRootMenu 
+                    ? ''
+                    : `<button class="btn btn-danger btn-small" data-action="delete-submenu">Hapus Sub Menu</button>`;
+        
+                const menuBox = document.createElement("div");
+                menuBox.className = "menu-box";
+                menuBox.dataset.path = JSON.stringify(currentPath);
+        
+                menuBox.innerHTML = `
+                    <div class="menu-box-header">
+                        <h3 class="menu-title">${title}</h3>
+                        ${deleteBtnHtml}
+                    </div>
+                    <div class="menu-box-content">
+                        <div class="form-group">
+                            <label>Header Pesan (opsional)</label>
+                            <textarea class="menu-header-input" rows="3" placeholder="Contoh: Selamat datang di AL HUDA BOT...">${menuItem ? menuItem.header : ''}</textarea>
+                        </div>
+                        
+                        <div class="options-list-container">
+                            <h4>Opsi Menu</h4>
+                            <div class="options">
+                                ${(menuItem && menuItem.options && menuItem.options.length > 0) ? '' : 
+                                    `<div class="empty-state">
+                                        <i>📋</i>
+                                        <p>Belum ada opsi menu.</p>
+                                    </div>`}
+                            </div>
+                            <div class="options-list-actions">
+                                <button class="btn btn-secondary btn-small" data-action="add-option" data-path='${JSON.stringify(currentPath)}'>+ Tambah Opsi</button>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+        
+                const optionsContainer = menuBox.querySelector('.options');
+                if (menuItem && menuItem.options && menuItem.options.length > 0) {
+                    optionsContainer.innerHTML = '';
+                    menuItem.options.forEach((option, index) => {
+                        // Pass the correct container and path for the option
+                        addOption(optionsContainer, currentPath, option);
+                    });
+                }
+        
+                container.appendChild(menuBox);
+                return menuBox;
+            }
+
+            function showNotification(message, isError = false) {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = isError ? 'notification error' : 'notification';
+                notification.classList.add('show');
+                setTimeout(() => { notification.classList.remove('show'); }, 3000);
+            }
+
+            function collectMenuData(container) {
+                // Find the direct child menu-box, not nested ones.
+                const menuBox = container.querySelector(':scope > .menu-box');
+                if (!menuBox) return null;
+                
+                const header = menuBox.querySelector('.menu-header-input').value;
+                const optionsContainer = menuBox.querySelector('.options');
+                
+                const menuItem = { header, options: [] };
+                
+                if (optionsContainer) {
+                    optionsContainer.querySelectorAll(':scope > .option').forEach((optionChild) => {
+                        const optionText = optionChild.querySelector('.option-input input[type="text"]').value;
+                        if (!optionText) return; // Skip empty options
+
+                        const subOptionsContainer = optionChild.querySelector('.sub-options');
+                        const optionItem = { text: optionText };
+                        
+                        // Check if the sub-options container is visible and has a menu-box inside
+                        if (subOptionsContainer.style.display !== 'none' && subOptionsContainer.querySelector('.menu-box')) {
+                            optionItem.subMenu = collectMenuData(subOptionsContainer);
+                        } else {
+                            optionItem.response = optionChild.querySelector('.option-response-input').value;
+                        }
+                        menuItem.options.push(optionItem);
+                    });
+                }
+                return menuItem;
+            }
+
+            async function saveMenu(clientId, successMessage = 'Menu berhasil disimpan!') {
+                try {
+                    const menuData = collectMenuData(document.getElementById('rootMenu'));
+        if (!menuData) {
+            showNotification('Tidak ada menu untuk disimpan.', true);
+            return;
+        }
+        // --- NEW: Client-side validation ---
+        function findEmptySubMenuHeader(menu) {
+            for (const option of menu.options) {
+                if (option.subMenu) {
+                    if (!option.subMenu.header || !option.subMenu.header.trim()) {
+                        return true; // Found an empty one
+                    }
+                    // Recursively check deeper submenus
+                    if (findEmptySubMenuHeader(option.subMenu)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        if (!menuData.header || !menuData.header.trim()) {
+            showNotification('Header Menu Utama harus diisi.', true);
+            return;
+        }
+        const response = await fetch('/api/menu/save', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ clientId: clientId, menu: menuData })
+        });
+
+        if (response.status === 401) {
+            showNotification('Session expired. Please log in again.', true);
+            setTimeout(() => window.location.href = '/login.html', 2000);
+            return;
+        }
+
+        const result = await response.json();
+        if (response.ok && result.success) {
+            showNotification(successMessage);
+            // CRITICAL: Update the in-memory data and re-render the UI from the server's response.
+            currentMenuData = result.menu; 
+            const rootMenuContainer = document.getElementById('rootMenu');
+            rootMenuContainer.innerHTML = '';
+            addMenuBox(rootMenuContainer, [], currentMenuData);
+        } else {
+            showNotification('Gagal menyimpan menu: ' + result.message, true);
+        }
+                } catch (err) {
+                    console.error(err);
+                    showNotification('Terjadi kesalahan saat menyimpan menu.', true);
+                }
+            }
+
+            async function resetForm(clientId) {
+                if (!clientId) {
+                    showNotification('No device selected for reset.', true);
+                    return;
+                }
+                if (!confirm(`Apakah Anda yakin ingin MENGHAPUS SELURUH menu untuk device ini dan mengembalikannya ke kondisi default? Aksi ini tidak dapat dibatalkan.`)) return;
+                
+                const emptyMenu = {
+                    header: `Menu Awal untuk ${clientId}`,
+                    options: []
+                };
+
+                // Manually call save with the empty data object
+                const rootMenuContainer = document.getElementById('rootMenu');
+                rootMenuContainer.innerHTML = '';
+                addMenuBox(rootMenuContainer, [], emptyMenu);
+                await saveMenu(clientId, 'Menu berhasil direset.');
+            }
+
+            async function loadMenu(clientId) {
+                if (!clientId) {
+                    hideMenuEditor();
+                    return;
+                }
+                try {
+                    const response = await fetch(`/api/menu/load?clientId=${clientId}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    if (response.status === 401) {
+                        showNotification('Session expired. Please log in again.', true);
+                        setTimeout(() => window.location.href = '/login.html', 2000);
+                        return;
+                    }
+
+                    const result = await response.json();
+                    if (response.ok && result.success) {
+                        const defaultMenu = { header: `Menu for ${clientId}`, options: [] };
+                        const menuData = (result.menu && result.menu.header) ? result.menu : defaultMenu;
+
+                        currentMenuData = menuData;
+                        const rootMenuContainer = document.getElementById('rootMenu');
+                        rootMenuContainer.innerHTML = '';
+                        addMenuBox(rootMenuContainer, [], currentMenuData);
+                    } else {
+                        throw new Error(result.message || 'Could not load menu.');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showNotification(`Gagal memuat menu untuk ${clientId}: ${err.message}`, true);
+                }
+            }
+
+            // On load, get existing clients and then activate the correct tab
+            socket.on('connect', () => {
+                // Always get the list of clients on connection/reconnection
+                socket.emit('get_clients');
+            });
+
+            // Initialization
+            document.getElementById('btnSave').addEventListener('click', () => {
+                if (activeEditingClientId) {
+                    saveMenu(activeEditingClientId);
+                } else {
+                    showNotification('No device selected.', true);
+                }
+            });
+            document.getElementById('btnReset').addEventListener('click', () => {
+                if (activeEditingClientId) {
+                    resetForm(activeEditingClientId);
+                } else {
+                    showNotification('No device selected.', true);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
